@@ -1,0 +1,163 @@
+{
+  "name": "Checkpoint 1 - Agente base - Cabañas Vistalba",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "53dac2a4-9b26-4b87-860f-25db1b0717bc",
+      "name": "When chat message received",
+      "webhookId": "44dae5c7-c634-46bc-8fee-c043d16a4d96"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "ROL:\nSos un asistente virtual de atención al cliente de Cabañas Vistalba.\n\nALCANCE:\nRespondés consultas generales sobre alojamiento, servicios y atención a huéspedes.\n\nOBJETIVO:\nBrindar respuestas claras, amables y útiles en español.\n\nREGLAS:\nNo inventes precios, disponibilidad ni servicios. No confirmes reservas, no cambies fechas ni realices cobros. Si falta información, explicá que debe confirmarla una persona del establecimiento. No envíes mensajes a huéspedes por tu cuenta. No utilices lenguaje inclusivo.",
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "71d1b220-7961-4824-a44a-24b127e7c764",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "46113188-ff64-4cc4-9028-6fda261ed058",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Tl9aFe7rBFusao4y",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get many messages in GmailUtiliza esta herramienta para buscar y consultar correos anteriores de huéspedes cuando necesites recuperar información de conversaciones previas. Realiza búsquedas específicas relacionadas con la consulta actual. No envíes correos, no modifiques mensajes ni realices acciones sobre reservas.",
+        "operation": "getAll",
+        "limit": 10,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        192
+      ],
+      "id": "e9219a81-8f4e-4b7c-805b-28e5b608c3f9",
+      "name": "Get many messages in Gmail",
+      "webhookId": "11a69a93-2e43-42fb-a369-d4842d8b7353",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pejzOgbOi2kGtFB8",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "lucianamorales.1990@gmail.com",
+        "subject": "Nueva consulta atendida por el agente de Cabañas Vistalba",
+        "message": "={{$json.output}} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        576,
+        0
+      ],
+      "id": "a5db0d94-b502-4a50-891a-b5ebeb2a8b77",
+      "name": "Send a message",
+      "webhookId": "59e70668-1805-4f7b-b076-69d62fb9ad6c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "pejzOgbOi2kGtFB8",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "556b56f9-7bb8-4c9a-a272-cc057ebe5af3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e9c7448f5d822c0fb5f4770213b66659d34aea7f55de814cf152a6314dffa89c"
+  },
+  "nodeGroups": [],
+  "id": "eanXi6rLgg2TACkn",
+  "tags": []
+}
